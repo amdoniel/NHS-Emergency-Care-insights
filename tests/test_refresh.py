@@ -33,6 +33,6 @@ class PipelineTests(unittest.TestCase):
     def test_real_files_reconcile(self):
         if not RAW.exists() or not all((RAW/name).exists() for name in ['February-2026-CSV-Dl8t54.csv','Monthly-AE-January-2026-revised-3dker.csv','Monthly-AE-March-2026-revised-flkg42.csv']): self.skipTest('Source files are not available locally')
         result=refresh(MANIFEST,RAW,Path(self.tmp.name)/'output')
-        self.assertEqual({x['month']:x['attendance_total'] for x in result['files']},{'2026-01':2235696,'2026-02':2043572,'2026-03':2351347})
+        self.assertEqual({x['month']:x['attendance_total'] for x in result['files']},{'2026-01':2319296,'2026-02':2117450,'2026-03':2432272})
 
 if __name__ == '__main__': unittest.main()

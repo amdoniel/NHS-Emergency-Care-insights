@@ -1,5 +1,7 @@
 # Initial research and scope
 
+This document records the initial investigation. See the [dashboard methodology](dashboard-methodology.md) for the subsequent calculation and commentary comparison.
+
 Research date: 1 December 2026. This is a starting investigation, not a completed data validation.
 
 ## Source selection

@@ -110,7 +110,7 @@ def refresh(manifest=MANIFEST, raw=RAW, output=OUTPUT):
         os.replace(temp, output / 'activity.sqlite')
     finally:
         if os.path.exists(temp): os.unlink(temp)
-    report = {'status':'passed', 'files':[{'month':e['reporting_month'],'filename':e['filename'],'provider_rows':len(p),'attendance_total':sum(int(t[c]) for c in COLUMNS[4:7]),'sha256':e['sha256']} for e,p,t in loaded], 'note':'Provider sums reconciled to totals in the same files. Independent publication reconciliation and four-hour definition checks remain outstanding.'}
+    report = {'status':'passed', 'files':[{'month':e['reporting_month'],'filename':e['filename'],'provider_rows':len(p),'attendance_total':sum(int(t[c]) for c in COLUMNS[4:10]),'sha256':e['sha256']} for e,p,t in loaded], 'note':'Provider sums reconciled to totals in the same files. Attendance totals include booked appointments. See docs/dashboard-methodology.md for the separate commentary comparison.'}
     (output/'validation_report.json').write_text(json.dumps(report,indent=2)+'\n')
     return report
 

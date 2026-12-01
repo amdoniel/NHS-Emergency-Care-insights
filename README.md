@@ -1,22 +1,21 @@
-# NHS-Emergency-Care-insights
+# NHS Emergency Care Insights
 
-A portfolio project exploring public NHS England A&E data through a dashboard and an evidence-grounded assistant.
+A portfolio project exploring public NHS England A&E data through a dashboard and a planned evidence assistant.
 
-An independent early prototype exploring how public NHS England A&E statistics and official definitions might be made easier to understand. It is not an NHS service and is not intended for clinical or staffing decisions.
+Open `index.html` in a browser to explore the January to March 2026 snapshot. The national overview shows activity and four-hour performance, and the provider explorer compares the same department category with England. The [dashboard methodology](docs/dashboard-methodology.md) explains the calculation, its limits and the checks against official commentaries.
 
-Open `index.html` in a browser. The interface deliberately shows no figures: the three source files have only undergone initial structural and internal reconciliation checks; the measures still need independent verification. See [research and scope](docs/research.md) for the selected source, questions, findings, limitations and next steps.
+This is an independent project for exploration and learning. It is not an NHS service or a tool for clinical or staffing decisions.
 
-This is a static prototype, not the finished pipeline, dashboard, Power BI report or AI assistant. No data refresh, database, analytics, model or deployment is implemented. No patient or internal NHS data is used.
+## Reproduce the snapshot
 
-The original CSVs are kept locally under `data/raw/` and are excluded from the repository pending confirmation of their reuse terms. Obtain them from the NHS England publication page listed in the source manifest.
-
-## Run the data checks
-
-Requires Python 3.9 or later; no third-party packages are needed. Download the three files listed in `data/source_manifest.csv` from the linked NHS England publication page and place them unchanged in `data/raw/`. The recorded checksums identify the exact versions used here. A newer revision will need review and an updated manifest.
+Python 3.9 or later is required. Place the three public NHS England files from the [source manifest](data/source_manifest.csv) unchanged in `data/raw/`. The recorded checksums identify the file versions used for the snapshot. Review revisions before updating the manifest.
 
 ```sh
 python3 -m unittest discover -s tests -v
 python3 -m pipeline.refresh
+python3 -m pipeline.export_dashboard
 ```
 
-A successful refresh writes `data/processed/activity.sqlite` and `data/processed/validation_report.json`. The static prototype is not connected to this database. The checks reconcile provider rows against the total row in the same file, not a separate publication; four-hour percentages and comparability are not yet verified. Invalid input stops the refresh before the database is replaced. Source files and generated outputs are excluded from the repository.
+The refresh creates `data/processed/activity.sqlite` and `data/processed/validation_report.json`. The export updates the browser snapshot in `dashboard-data.js`. Raw files and intermediate outputs are kept locally. Read the [data dictionary](docs/data-dictionary.md) for the SQLite schema.
+
+Source data is from NHS England's [monthly A&E statistics](https://www.england.nhs.uk/statistics/statistical-work-areas/ae-waiting-times-and-activity/ae-attendances-and-emergency-admissions-2025-26/) under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
