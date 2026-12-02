@@ -1,28 +1,81 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Emergency Care Insights</title><link rel="stylesheet" href="style.css"><script defer src="dashboard-data.js"></script><script defer src="dashboard.js"></script></head><body><header><div class="brand"><span class="mark">+</span><div><strong>Emergency Care Insights</strong><small>ENGLAND · PUBLIC DATA PROJECT</small></div></div><span class="badge">Independent portfolio project</span></header><main><section class="intro"><div><p class="eyebrow">A&E DATA, MADE UNDERSTANDABLE</p><h1>See the picture.<br><em>Understand the context.</em></h1><p class="lead">Explore published emergency care activity and the evidence behind the numbers. Built for curious analysts, managers and researchers.</p></div><div class="status"><span class="status-icon">↗</span><div><b>Data status</b><p>January–March 2026</p><small>Three monthly NHS England returns. Latest included month: March 2026.</small></div></div></section><nav aria-label="Sections"><a href="#overview">Overview</a><a href="#explorer">Provider explorer</a><a href="#guide">Evidence guide</a><a href="#methodology">Methodology</a></nav><section id="overview" class="section">
-  <div class="section-head"><div><p class="eyebrow">THE NATIONAL PICTURE</p><h2>Overview</h2>
-    <p>Monthly A&amp;E activity and four-hour performance in England.</p></div></div>
-  <div class="filters">
-    <label>Reporting month <select id="month"></select></label>
-    <label>Department type <select id="type"><option value="">All types</option><option>Type 1</option><option>Type 2</option><option>Other</option></select></label>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Explore reported A&E activity and four-hour performance in England.">
+  <title>England overview | Emergency Care Insights</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="dashboard-data.js"></script>
+  <script defer src="dashboard.js"></script>
+</head>
+<body>
+  <a class="skip" href="#overview">Skip to dashboard</a>
+  <aside class="sidebar">
+    <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Emergency Care<br> Insights</span></a>
+    <nav aria-label="Dashboard">
+      <a href="#overview" aria-current="location">England overview</a>
+      <a href="#explorer">Provider explorer</a>
+      <a href="#methodology">Sources &amp; methods</a>
+    </nav>
+    <div class="sidebar-footer">Independent portfolio project</div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><span>A&amp;E activity and performance</span><a href="#methodology">Data sources</a></header>
+    <main>
+      <section id="overview" aria-labelledby="overview-title">
+        <div class="page-heading">
+          <div>
+            <h1 id="overview-title">England overview</h1>
+            <p>Reported A&amp;E activity and four-hour performance.</p>
+          </div>
+          <p class="coverage"><span>DATA COVERAGE</span><strong id="coverage">January to March 2026</strong></p>
+        </div>
+        <div class="filters">
+          <label for="month">Reporting month<select id="month"></select></label>
+          <label for="type">Department type<select id="type"><option value="">All department types</option><option>Type 1</option><option>Type 2</option><option>Other</option></select></label>
+          <p id="filter-scope">Reporting month sets the headline figures. Trends show all available months.</p>
+        </div>
+        <p id="dashboard-error" role="status" hidden>Dashboard data could not be loaded.</p>
+        <noscript><p>Enable JavaScript to use the dashboard filters.</p></noscript>
+        <div class="metrics" aria-live="polite">
+          <article class="card"><h2>Total attendances</h2><strong id="attendances">—</strong><p id="attendance-change">Includes booked appointments</p></article>
+          <article class="card measure"><h2>Within four hours</h2><strong id="performance">—</strong><p id="performance-change">Share admitted, transferred or discharged</p></article>
+          <article class="card"><h2>Over four hours</h2><strong id="breaches">—</strong><p id="breach-share">Attendances from arrival to completion</p></article>
+        </div>
+        <div class="charts">
+          <section class="card chart" aria-labelledby="volume-title">
+            <h2 id="volume-title">Attendance volume</h2>
+            <p>Monthly attendances including booked appointments</p>
+            <div id="trend" class="volume-chart"></div>
+          </section>
+          <section class="card chart" aria-labelledby="performance-title">
+            <h2 id="performance-title">Four-hour performance</h2>
+            <p>Share admitted, transferred or discharged within four hours</p>
+            <div id="performance-trend" class="rate-chart"></div>
+            <div class="rate-axis" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
+          </section>
+        </div>
+        <details class="card data-details"><summary>National figures and source links</summary><div id="national-table" class="table-region"></div></details>
+      </section>
+      <section id="explorer" class="lower-section" aria-labelledby="explorer-title">
+        <div class="section-heading"><h2 id="explorer-title">Provider explorer</h2><p>Compare a reporting organisation with England for the same department type.</p></div>
+        <div class="card explorer">
+          <label for="provider">Reporting organisation<select id="provider"><option value="">Choose a provider</option></select></label>
+          <p id="provider-scope"></p>
+          <div id="provider-table" class="table-region" aria-live="polite"></div>
+          <p class="footnote">Service mix and reporting coverage can affect comparisons.</p>
+        </div>
+      </section>
+      <section id="methodology" class="lower-section" aria-labelledby="methods-title">
+        <div class="section-heading"><h2 id="methods-title">Sources &amp; methods</h2><p>NHS England monthly A&amp;E attendances and emergency admissions.</p></div>
+        <div class="notes">
+          <article class="card"><h3>How the four-hour rate works</h3><p>The denominator includes booked attendances. The numerator counts attendances ending in admission, transfer or discharge within four hours of arrival.</p><a href="docs/dashboard-methodology.md">Calculation and reconciliation</a></article>
+          <article class="card"><h3>Reporting period and revisions</h3><p>January and March use revised 2026 files. The methodology records how the figures compare with the original NHS England commentaries.</p><a href="https://www.england.nhs.uk/statistics/statistical-work-areas/ae-waiting-times-and-activity/ae-attendances-and-emergency-admissions-2025-26/">NHS England monthly publications</a></article>
+        </div>
+      </section>
+    </main>
+    <footer>Independent portfolio project using public NHS England data. <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a></footer>
   </div>
-  <div class="metrics" aria-live="polite">
-    <article><span>Reporting month</span><strong id="period">—</strong><small>England</small></article>
-    <article><span>A&amp;E attendances</span><strong id="attendances">—</strong><small>Includes booked appointments</small></article>
-    <article><span>Within four hours</span><strong id="performance">—</strong><small>Admitted, transferred or discharged</small></article>
-  </div>
-  <div class="chart">
-    <div class="chart-head"><div><h3>Attendance over time</h3><p>Monthly attendances · England</p></div></div>
-    <div id="trend" class="trend"></div>
-    <details><summary>View underlying figures and sources</summary><div id="national-table"></div></details>
-  </div>
-  <p id="dashboard-error" role="status" hidden>Dashboard data could not be loaded.</p>
-</section>
-<section id="explorer" class="section explorer">
-  <div><p class="eyebrow">LOOK CLOSER</p><h2>Provider explorer</h2>
-    <p>Explore reported provider activity and compare four-hour performance with England for the same department category. Service mix and reporting coverage affect interpretation.</p></div>
-  <div class="explorer-card">
-    <label for="provider">Provider</label><select id="provider"><option value="">Choose a provider</option></select>
-    <p>Uses the department category selected in Overview. Provider figures use the reporting organisation footprint.</p>
-    <div id="provider-table" aria-live="polite"></div>
-  </div>
-</section><section id="guide" class="section"><div class="section-head"><div><p class="eyebrow">UNDERSTAND THE MEASURE</p><h2>Evidence guide</h2><p>Start with the official definitions and the limitations around comparison.</p></div></div><div class="cards"><article><span>01 / DEFINITION</span><h3>What does four-hour performance mean?</h3><p>The collection reports attendances and those discharged, admitted or transferred within four hours of arrival. It is not simply a measure of time until first seen.</p><a href="https://www.england.nhs.uk/statistics/statistical-work-areas/ae-waiting-times-and-activity/">NHS England collection ↗</a></article><article><span>02 / COMPARABILITY</span><h3>Can figures be compared?</h3><p>Check the reporting period, department type, provider footprint, revisions and data-quality notes before comparing figures.</p><a href="https://www.england.nhs.uk/statistics/statistical-work-areas/ae-waiting-times-and-activity/data-quality/">Data quality notes ↗</a></article><article><span>03 / INTERPRETATION</span><h3>What can the data explain?</h3><p>These aggregate statistics can describe activity and reported performance. On their own, they cannot establish why a change happened.</p><a href="https://www.england.nhs.uk/statistics/statistical-work-areas/ae-waiting-times-and-activity/ae-attendances-and-emergency-admissions-2025-26/">Monthly publications ↗</a></article></div></section><section id="methodology" class="section methodology"><div><p class="eyebrow">OPEN BY DESIGN</p><h2>Evidence before answers.</h2><p>The dashboard uses three NHS England monthly returns checked against their published total rows. January and March use revised files. The methodology records where these figures differ from the original commentaries.</p></div><div><h3>What is in scope</h3><p>Public aggregate A&E statistics for England, alongside official definitions and data-quality information. No patient-level or internal NHS data.</p><h3>What comes next</h3><p>The current release covers January to March 2026. Expanding the reporting period and building an evidence assistant are separate stages.</p><a href="docs/dashboard-methodology.md">View dashboard methodology</a></div></section></main><footer><div><strong>Emergency Care Insights</strong><p>An independent portfolio project using public information. Not an official NHS service.</p></div><p>For exploration and learning, not clinical or staffing decisions.</p><p>Source: <a href="https://www.england.nhs.uk/statistics/statistical-work-areas/ae-waiting-times-and-activity/ae-attendances-and-emergency-admissions-2025-26/">NHS England monthly A&amp;E statistics</a>. <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p></footer></body></html>
+</body>
+</html>

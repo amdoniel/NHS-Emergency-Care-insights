@@ -12,7 +12,37 @@
     month: 'long', year: 'numeric', timeZone: 'UTC',
   });
   const monthLabel = month => date.format(new Date(month + '-01T00:00:00Z'));
-  const rate = result => result?.total ? (100 * (1 - result.over / result.total)).toFixed(1) + '%' : '—';
+  const percentage = result => result?.total ? 100 * (result.total - result.over) / result.total : null;
+  const rate = result => percentage(result) === null ? '—' : percentage(result).toFixed(1) + '%';
+  const shortMonth = new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' });
+  const labelShort = month => shortMonth.format(new Date(month + '-01T00:00:00Z'));
+  const signed = value => value > 0 ? '+' + value.toFixed(1) : value.toFixed(1);
+
+  function create(tag, className, content) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (content !== undefined) node.textContent = content;
+    return node;
+  }
+
+  function renderChart(target, figures, selectedMonth, isRate) {
+    const max = isRate ? 100 : Math.max(1, ...[...figures.values()].map(result => result.total));
+    target.replaceChildren(...months.map(month => {
+      const result = figures.get(month);
+      const value = isRate ? percentage(result) : result.total;
+      const row = create('div', isRate ? 'rate-row' : 'volume-column');
+      const label = create('span', '', labelShort(month));
+      const track = create('span', isRate ? 'rate-track' : 'volume-track');
+      const bar = create('span', isRate ? 'rate-bar' : 'volume-bar');
+      const text = create('strong', '', isRate ? rate(result) : number.format(value));
+      if (month === selectedMonth) row.dataset.selected = '';
+      track.setAttribute('aria-hidden', 'true');
+      bar.style.setProperty('--length', (100 * (value ?? 0) / max) + '%');
+      track.append(bar);
+      row.append(...(isRate ? [label, track, text] : [text, track, label]));
+      return row;
+    }));
+  }
 
   function series(provider, type) {
     const totals = new Map();
@@ -66,26 +96,25 @@
     const national = series('', type);
     const selected = national.get(month);
     const category = type || 'All department types';
-    byId('period').textContent = monthLabel(month);
+    const previous = national.get(months[months.indexOf(month) - 1]);
+    const currentRate = percentage(selected);
+    const previousRate = percentage(previous);
     byId('attendances').textContent = number.format(selected.total);
     byId('performance').textContent = rate(selected);
+    byId('breaches').textContent = number.format(selected.over);
+    byId('attendance-change').textContent = previous?.total
+      ? signed(100 * (selected.total - previous.total) / previous.total) + '% vs previous month'
+      : 'Includes booked appointments';
+    byId('performance-change').textContent = currentRate !== null && previousRate !== null
+      ? signed(currentRate - previousRate) + ' pp vs previous month'
+      : 'Share admitted, transferred or discharged';
+    byId('breach-share').textContent = currentRate === null
+      ? 'No recorded attendances'
+      : (100 - currentRate).toFixed(1) + '% of attendances';
+    byId('provider-scope').textContent = 'Department filter: ' + category + '.';
+    renderChart(byId('trend'), national, month, false);
+    renderChart(byId('performance-trend'), national, month, true);
     renderTable(byId('national-table'), national, null, 'England · ' + category);
-
-    const scale = Math.max(1, ...[...national.values()].map(result => result.total));
-    byId('trend').replaceChildren(...months.map(period => {
-      const total = national.get(period)?.total ?? 0;
-      const row = document.createElement('div');
-      const label = document.createElement('span');
-      label.textContent = monthLabel(period);
-      const bar = document.createElement('span');
-      bar.className = 'bar';
-      bar.style.setProperty('--length', (100 * total / scale) + '%');
-      bar.setAttribute('aria-hidden', 'true');
-      const count = document.createElement('strong');
-      count.textContent = number.format(total);
-      row.append(label, bar, count);
-      return row;
-    }));
 
     if (provider) {
       renderTable(byId('provider-table'), series(provider, type), national,
@@ -95,6 +124,21 @@
     }
   }
 
+  function markNavigation() {
+    const location = window.location.hash || '#overview';
+    for (const link of document.querySelectorAll('nav a')) {
+      if (link.hash === location) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  }
+
+  const first = months[0];
+  const last = months[months.length - 1];
+  byId('coverage').textContent = first === last ? monthLabel(last)
+    : (first.slice(0, 4) === last.slice(0, 4) ? monthLabel(first).slice(0, -5) : monthLabel(first)) +
+      ' to ' + monthLabel(last);
+  window.addEventListener('hashchange', markNavigation);
+  markNavigation();
   for (const month of months) byId('month').add(new Option(monthLabel(month), month));
   byId('month').value = months[months.length - 1];
   for (const [code, name] of Object.entries(providers)) {
