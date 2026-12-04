@@ -38,10 +38,20 @@ def read_source(path, month, expected_hash):
     if hashlib.sha256(path.read_bytes()).hexdigest() != expected_hash:
         raise ValidationError(f'Checksum mismatch: {path.name}. Review revisions and update the manifest deliberately.')
     with path.open(encoding='utf-8-sig', newline='') as f:
-        reader = csv.DictReader(f)
-        if reader.fieldnames != COLUMNS:
-            raise ValidationError(f'Unexpected columns in {path.name}')
-        rows = list(reader)
+        reader = csv.reader(f)
+        header = next(reader, [])
+        source_rows = list(reader)
+    if month == '2024-09' and header == COLUMNS + ['', '', '', '', '', 'a']:
+        # The September 2024 file has six empty fields after the published columns.
+        if any(row[len(COLUMNS):] != [''] * 6 for row in source_rows):
+            raise ValidationError(f'Unexpected values in extra columns in {path.name}')
+        header = COLUMNS
+        source_rows = [row[:len(COLUMNS)] for row in source_rows]
+    if header != COLUMNS:
+        raise ValidationError(f'Unexpected columns in {path.name}')
+    if any(len(row) != len(COLUMNS) for row in source_rows):
+        raise ValidationError(f'Malformed row in {path.name}')
+    rows = [dict(zip(COLUMNS, row)) for row in source_rows]
     totals = [r for r in rows if (r.get('Org Code') or '').strip().upper() == 'TOTAL']
     if len(totals) != 1:
         raise ValidationError(f'Expected exactly one total row in {path.name}')
@@ -52,8 +62,6 @@ def read_source(path, month, expected_hash):
     expected_period = f"MSitAE-{MONTHS[int(month[5:])-1]}-{month[:4]}"
     seen = set()
     for row in rows:
-        if None in row or any(row[c] is None for c in COLUMNS):
-            raise ValidationError(f'Malformed row in {path.name}')
         for col in COLUMNS[4:]:
             if not re.fullmatch(r'[0-9]+', row[col].strip()):
                 raise ValidationError(f'Invalid or missing count in {path.name}: {col}')
