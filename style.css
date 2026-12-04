@@ -136,3 +136,50 @@ footer { color: var(--muted); font-size: .8rem; }
 .benchmark-item span { font-size: .8rem; color: #4e6175; }
 .benchmark-item strong { font-size: 1.3rem; margin-top: 4px; }
 @media (max-width: 460px) { .benchmark-grid { grid-template-columns: 1fr; } }
+
+/* Keep each complete attendance count readable on narrow screens. */
+@media (max-width: 700px) {
+  .volume-chart {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    gap: 12px;
+    text-align: left;
+  }
+  .volume-column {
+    grid-template-columns: 2.7rem minmax(0, 1fr) 6.5rem;
+    grid-template-rows: auto;
+    align-items: center;
+    gap: 8px;
+  }
+  .volume-column .chart-month { grid-column: 1; grid-row: 1; }
+  .volume-column .volume-track {
+    grid-column: 2;
+    grid-row: 1;
+    height: 11px;
+    border: 0;
+    border-radius: 8px;
+    background: #e8eef5;
+  }
+  .volume-column .volume-bar {
+    display: block;
+    position: static;
+    width: var(--length);
+    height: 100%;
+    border-radius: inherit;
+  }
+  .volume-column strong {
+    grid-column: 3;
+    grid-row: 1;
+    text-align: right;
+    white-space: nowrap;
+    font-size: .8rem;
+  }
+}
+@media (max-width: 360px) {
+  .metrics { grid-template-columns: 1fr; }
+  .metrics .card { padding: 12px 14px; }
+  .metrics h2, .metrics p { font-size: .8rem; }
+  .metrics strong { font-size: 1.5rem; }
+  .volume-column { grid-template-columns: 2.3rem minmax(0,1fr) 5.8rem; gap: 6px; }
+  .volume-column strong { font-size: .75rem; }
+}

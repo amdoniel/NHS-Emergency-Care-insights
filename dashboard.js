@@ -33,7 +33,9 @@
       const result = figures.get(month);
       const value = isRate ? percentage(result) : result.total;
       const row = create('div', isRate ? 'rate-row' : 'volume-column');
-      const label = create('span', '', labelShort(month));
+      const label = create('span', 'chart-month', labelShort(month));
+      label.title = monthLabel(month);
+      label.setAttribute('aria-label', monthLabel(month));
       const track = create('span', isRate ? 'rate-track' : 'volume-track');
       const bar = create('span', isRate ? 'rate-bar' : 'volume-bar');
       const text = create('strong', '', isRate ? rate(result) : number.format(value));
