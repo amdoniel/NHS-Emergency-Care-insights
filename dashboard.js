@@ -26,8 +26,10 @@
   }
 
   function renderChart(target, figures, selectedMonth, isRate) {
-    const max = isRate ? 100 : Math.max(1, ...[...figures.values()].map(result => result.total));
-    target.replaceChildren(...months.map(month => {
+    const end = months.indexOf(selectedMonth) + 1;
+    const visibleMonths = months.slice(Math.max(0, end - 6), end);
+    const max = isRate ? 100 : Math.max(1, ...visibleMonths.map(month => figures.get(month)?.total ?? 0));
+    target.replaceChildren(...visibleMonths.map(month => {
       const result = figures.get(month);
       const value = isRate ? percentage(result) : result.total;
       const row = create('div', isRate ? 'rate-row' : 'volume-column');
@@ -89,6 +91,84 @@
     target.replaceChildren(table);
   }
 
+  function renderBenchmark(provider, month) {
+    const target = byId('benchmark');
+    target.replaceChildren();
+    if (!provider) {
+      target.textContent = 'Select a provider to compare benchmarks for the selected month.';
+      return;
+    }
+    const own = rows.filter(row => row[0] === month && row[1] === provider);
+    const total = own.reduce((sum, row) => sum + row[3], 0);
+    if (!own.length || !total) {
+      target.textContent = 'No reported attendances for this provider and month.';
+      return;
+    }
+    let peerTotal = 0, peerWithin = 0, expected = 0;
+    const breakdown = [];
+    for (const [, , department, visits, over] of own) {
+      const peerRows = rows.filter(row => row[0] === month && row[1] !== provider && row[2] === department);
+      const peerVisits = peerRows.reduce((sum, row) => sum + row[3], 0);
+      const peerCompleted = peerRows.reduce((sum, row) => sum + row[3] - row[4], 0);
+      peerTotal += peerVisits;
+      peerWithin += peerCompleted;
+      if (visits && !peerVisits) {
+        target.textContent = 'A department benchmark is unavailable for this provider and month.';
+        return;
+      }
+      if (visits) {
+        const peerRate = peerCompleted / peerVisits;
+        expected += visits * peerRate;
+        breakdown.push([department, visits, peerRate]);
+      }
+    }
+    if (!peerTotal) {
+      target.textContent = 'The rest-of-England benchmark is unavailable.';
+      return;
+    }
+    const completed = own.reduce((sum, row) => sum + row[3] - row[4], 0);
+    const providerRate = 100 * completed / total;
+    const overallPeer = 100 * peerWithin / peerTotal;
+    const adjustedPeer = 100 * expected / total;
+    const overallGap = providerRate - overallPeer;
+    const adjustedGap = providerRate - adjustedPeer;
+    const title = create('h3', '', providers[provider] + ' · ' + monthLabel(month));
+    const definition = create('p', 'benchmark-note', 'All department types, including booked attendances. England excludes the selected provider.');
+    const grid = create('div', 'benchmark-grid');
+    for (const [label, value] of [
+      ['Provider rate', providerRate.toFixed(1) + '%'],
+      ['Rest of England', overallPeer.toFixed(1) + '%'],
+      ['Department-mix benchmark', adjustedPeer.toFixed(1) + '%'],
+    ]) {
+      const card = create('div', 'benchmark-item');
+      card.append(create('span', '', label), create('strong', '', value));
+      grid.append(card);
+    }
+    const explanation = create('p', 'benchmark-note',
+      'Overall gap: ' + signed(overallGap) + ' percentage points. Department-mix gap: ' +
+      signed(adjustedGap) + ' percentage points. ' +
+      (overallGap * adjustedGap < 0 ? 'The provider switches sides of the benchmark.' : 'The provider remains on the same side or is level with a benchmark.'));
+    const heading = create('h4', '', 'Department mix behind the benchmark');
+    const table = document.createElement('table');
+    const header = table.createTHead().insertRow();
+    for (const text of ['Department', 'Provider attendances', 'Provider share', 'Rest of England within 4h']) {
+      const th = create('th', '', text); th.scope = 'col'; header.append(th);
+    }
+    const body = table.createTBody();
+    for (const [department, visits, peerRate] of breakdown) {
+      const row = body.insertRow();
+      for (const value of [department, number.format(visits), (100 * visits / total).toFixed(1) + '%', (100 * peerRate).toFixed(1) + '%']) {
+        row.insertCell().textContent = value;
+      }
+    }
+    const tableWrap = create('div', 'table-region');
+    tableWrap.append(table);
+    const source = create('a', '', 'NHS England source for ' + monthLabel(month));
+    source.href = sources[month];
+    const note = create('p', 'footnote', 'The mix benchmark is a descriptive comparison, not an adjustment for patient severity. Pilot months are January–March 2026.');
+    target.append(title, definition, grid, explanation, heading, tableWrap, source, note);
+  }
+
   function render() {
     const month = byId('month').value;
     const type = byId('type').value;
@@ -111,6 +191,8 @@
     byId('breach-share').textContent = currentRate === null
       ? 'No recorded attendances'
       : (100 - currentRate).toFixed(1) + '% of attendances';
+    byId('study-period').textContent = month <= '2025-12' ? 'Research study period' : 'Pilot period';
+    renderBenchmark(provider, month);
     byId('provider-scope').textContent = 'Department filter: ' + category + '.';
     renderChart(byId('trend'), national, month, false);
     renderChart(byId('performance-trend'), national, month, true);

@@ -126,3 +126,13 @@ footer { color: var(--muted); font-size: .8rem; }
   .metrics strong { font-size: clamp(1.05rem, 4.8vw, 1.35rem); }
   .notes { grid-template-columns: 1fr; }
 }
+.benchmark { margin: 20px 0; padding: 18px; background: #f3f7fb; border-radius: 8px; }
+.benchmark h3 { font-size: 1rem; }
+.benchmark h4 { margin: 16px 0 0; }
+.benchmark-note { margin: 8px 0 14px; color: #354a60; font-size: .875rem; }
+.benchmark-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+.benchmark-item { padding: 12px; border: 1px solid #d9e2eb; border-radius: 7px; background: white; }
+.benchmark-item span, .benchmark-item strong { display: block; }
+.benchmark-item span { font-size: .8rem; color: #4e6175; }
+.benchmark-item strong { font-size: 1.3rem; margin-top: 4px; }
+@media (max-width: 460px) { .benchmark-grid { grid-template-columns: 1fr; } }

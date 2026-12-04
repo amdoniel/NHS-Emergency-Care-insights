@@ -17,3 +17,13 @@ January and March use CSVs marked revised 14 May 2026. The dashboard keeps the c
 Provider rows use the organisation codes as reported. Missing provider months are shown as unavailable. A recorded zero is distinct from a missing month. The England comparison uses the same department filter and may reflect a different mix of activity. The dashboard does not include acute trust footprint mappings. Three months of totals describe the reported activity and do not establish seasonality or causes.
 
 Dashboard data is attributed to NHS England under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). See [NHS England's website terms](https://www.england.nhs.uk/terms-and-conditions-2/).
+
+## Extended dashboard and benchmark
+
+The dashboard also includes July 2023 to December 2025, the 30-month research study. January to March 2026 is the separate pilot. The selected month controls the headline figures and provider benchmark. The charts show up to six months ending in the selected month. The source and checksum for every research month are in the [benchmark source manifest](../data/benchmark_source_manifest.csv).
+
+For the selected provider and month, the overall comparison uses its four-hour rate against the rest-of-England rate, excluding the provider. The department-mix benchmark weights the rest-of-England rate for each department type by the provider's attendance share in that type. The gap is the provider's rate minus the benchmark, expressed in percentage points. Both measures include booked attendances and use all department types, regardless of the overview's department filter. A zero attendance denominator or unavailable peer rate is reported as unavailable.
+
+This is a descriptive comparison, not a patient case-mix or severity adjustment. A sign reversal is calculated before rounding, so a displayed gap of 0.0 can be close to zero. The benchmark study applied a minimum of 1,000 Type 1 attendances to its reported results. The dashboard allows exploration of all reporting providers and does not apply that threshold. More details and the eligibility rules are in [benchmark results](benchmark-results.md).
+
+The November 2024 linked CSV was used in the research. NHS England published a correction notice for the corresponding XLS, and its equivalence with the CSV remains unverified. The research report includes a sensitivity check excluding that month.
