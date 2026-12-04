@@ -27,25 +27,74 @@
 
   function renderChart(target, figures, selectedMonth, isRate) {
     const end = months.indexOf(selectedMonth) + 1;
-    const visibleMonths = months.slice(Math.max(0, end - 6), end);
-    const max = isRate ? 100 : Math.max(1, ...visibleMonths.map(month => figures.get(month)?.total ?? 0));
-    target.replaceChildren(...visibleMonths.map(month => {
+    const visible = months.slice(Math.max(0, end - 12), end);
+    const values = visible.map(month => {
       const result = figures.get(month);
-      const value = isRate ? percentage(result) : result.total;
-      const row = create('div', isRate ? 'rate-row' : 'volume-column');
-      const label = create('span', 'chart-month', labelShort(month));
-      label.title = monthLabel(month);
-      label.setAttribute('aria-label', monthLabel(month));
-      const track = create('span', isRate ? 'rate-track' : 'volume-track');
-      const bar = create('span', isRate ? 'rate-bar' : 'volume-bar');
-      const text = create('strong', '', isRate ? rate(result) : number.format(value));
-      if (month === selectedMonth) row.dataset.selected = '';
-      track.setAttribute('aria-hidden', 'true');
-      bar.style.setProperty('--length', (100 * (value ?? 0) / max) + '%');
-      track.append(bar);
-      row.append(...(isRate ? [label, track, text] : [text, track, label]));
-      return row;
-    }));
+      return isRate ? percentage(result) : result?.total ?? null;
+    });
+    const max = isRate ? 100 : Math.max(1, ...values.filter(value => value !== null));
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 600 185');
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.classList.add('plot');
+    const left = 55, right = 585, top = 12, bottom = 158;
+    function svgElement(tag, attrs) {
+      const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, String(value));
+      svg.append(element);
+      return element;
+    }
+    for (const fraction of [0, 0.5, 1]) {
+      const y = bottom - fraction * (bottom - top);
+      svgElement('line', {x1:left, x2:right, y1:y, y2:y, class:'plot-grid'});
+      const label = svgElement('text', {x:left - 8, y:y + 4, 'text-anchor':'end', class:'plot-label'});
+      label.textContent = isRate ? (fraction * 100) + '%' : (max * fraction / 1000000).toFixed(1) + 'm';
+    }
+    const step = (right - left) / Math.max(1, visible.length);
+    let path = '';
+    values.forEach((value, index) => {
+      if (value === null) { path += ' '; return; }
+      const x = left + step * (index + 0.5);
+      const y = bottom - (value / max) * (bottom - top);
+      if (isRate) {
+        path += (index && values[index - 1] !== null ? ' L ' : ' M ') + x + ' ' + y;
+      } else {
+        svgElement('rect', {x:x - step * .32, y, width:step * .64, height:bottom - y,
+          class: visible[index] === selectedMonth ? 'plot-bar selected' : 'plot-bar'});
+      }
+    });
+    if (isRate && path) {
+      svgElement('path', {d:path, class:'plot-line'});
+      values.forEach((value, index) => {
+        if (value === null) return;
+        svgElement('circle', {cx:left + step * (index + .5), cy:bottom - value / max * (bottom - top),
+          r:visible[index] === selectedMonth ? 4.5 : 3, class:'plot-dot'});
+      });
+    }
+    const buttons = create('div', 'plot-buttons');
+    visible.forEach((month, index) => {
+      const button = create('button', 'plot-button');
+      button.type = 'button';
+      button.setAttribute('aria-label', monthLabel(month) + ': ' +
+        (values[index] === null ? 'Unavailable' : isRate ? values[index].toFixed(1) + '%' : number.format(values[index]) + ' attendances'));
+      button.setAttribute('aria-pressed', String(month === selectedMonth));
+      button.addEventListener('click', () => {
+        byId('month').value = month;
+        render();
+        target.querySelector('[aria-pressed="true"]')?.focus();
+      });
+      buttons.append(button);
+    });
+    const plot = create('div', 'plot-wrap');
+    plot.append(svg, buttons);
+    const axis = create('div', 'time-axis');
+    const first = visible[0], last = visible[visible.length - 1];
+    axis.append(create('span', '', monthLabel(first)), create('span', '', first === last ? '' : monthLabel(last)));
+    const selected = figures.get(selectedMonth);
+    const selectedText = create('p', 'chart-selection', monthLabel(selectedMonth) + ': ' +
+      (selected ? isRate ? rate(selected) : number.format(selected.total) + ' attendances' : 'Unavailable'));
+    target.replaceChildren(selectedText, plot, axis);
   }
 
   function series(provider, type) {
@@ -136,16 +185,24 @@
     const adjustedGap = providerRate - adjustedPeer;
     const title = create('h3', '', providers[provider] + ' · ' + monthLabel(month));
     const definition = create('p', 'benchmark-note', 'All department types, including booked attendances. England excludes the selected provider.');
-    const grid = create('div', 'benchmark-grid');
-    for (const [label, value] of [
-      ['Provider rate', providerRate.toFixed(1) + '%'],
-      ['Rest of England', overallPeer.toFixed(1) + '%'],
-      ['Department-mix benchmark', adjustedPeer.toFixed(1) + '%'],
+    const comparison = create('div', 'comparison-chart');
+    comparison.setAttribute('role', 'img');
+    comparison.setAttribute('aria-label', 'Provider ' + providerRate.toFixed(1) + '%, rest of England ' + overallPeer.toFixed(1) + '%, department-mix benchmark ' + adjustedPeer.toFixed(1) + '%.');
+    for (const [label, value, colour] of [
+      ['Provider', providerRate, 'provider'],
+      ['Rest of England', overallPeer, 'england'],
+      ['Department mix', adjustedPeer, 'mix'],
     ]) {
-      const card = create('div', 'benchmark-item');
-      card.append(create('span', '', label), create('strong', '', value));
-      grid.append(card);
+      const row = create('div', 'comparison-row');
+      const bar = create('span', 'comparison-track');
+      const fill = create('span', 'comparison-fill ' + colour);
+      fill.style.width = value + '%';
+      bar.append(fill);
+      row.append(create('span', '', label), bar, create('strong', '', value.toFixed(1) + '%'));
+      comparison.append(row);
     }
+    const scale = create('div', 'comparison-scale');
+    scale.append(create('span', '', '0%'), create('span', '', '100%'));
     const explanation = create('p', 'benchmark-note',
       'Overall gap: ' + signed(overallGap) + ' percentage points. Department-mix gap: ' +
       signed(adjustedGap) + ' percentage points. ' +
@@ -168,7 +225,7 @@
     const source = create('a', '', 'NHS England source for ' + monthLabel(month));
     source.href = sources[month];
     const note = create('p', 'footnote', 'The mix benchmark is a descriptive comparison, not an adjustment for patient severity. Pilot months are January–March 2026.');
-    target.append(title, definition, grid, explanation, heading, tableWrap, source, note);
+    target.append(title, definition, comparison, scale, explanation, heading, tableWrap, source, note);
   }
 
   function render() {

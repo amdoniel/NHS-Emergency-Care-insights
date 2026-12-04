@@ -20,7 +20,7 @@ Dashboard data is attributed to NHS England under the [Open Government Licence v
 
 ## Extended dashboard and benchmark
 
-The dashboard also includes July 2023 to December 2025, the 30-month research study. January to March 2026 is the separate pilot. The selected month controls the headline figures and provider benchmark. The charts show up to six months ending in the selected month. The source and checksum for every research month are in the [benchmark source manifest](../data/benchmark_source_manifest.csv).
+The dashboard also includes July 2023 to December 2025, the 30-month research study. January to March 2026 is the separate pilot. The selected month controls the headline figures and provider benchmark. The charts show up to 12 months ending in the selected month. The source and checksum for every research month are in the [benchmark source manifest](../data/benchmark_source_manifest.csv).
 
 For the selected provider and month, the overall comparison uses its four-hour rate against the rest-of-England rate, excluding the provider. The department-mix benchmark weights the rest-of-England rate for each department type by the provider's attendance share in that type. The gap is the provider's rate minus the benchmark, expressed in percentage points. Both measures include booked attendances and use all department types, regardless of the overview's department filter. A zero attendance denominator or unavailable peer rate is reported as unavailable.
 

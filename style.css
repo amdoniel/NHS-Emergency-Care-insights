@@ -183,3 +183,35 @@ footer { color: var(--muted); font-size: .8rem; }
   .volume-column { grid-template-columns: 2.3rem minmax(0,1fr) 5.8rem; gap: 6px; }
   .volume-column strong { font-size: .75rem; }
 }
+
+.time-chart { margin-top: 14px; }
+.chart-selection { font-size: .85rem; font-weight: 700; color: #253d55; margin-bottom: 8px; }
+.plot-wrap { position: relative; }
+.plot { display: block; width: 100%; height: 185px; overflow: visible; }
+.plot-grid { stroke: #dfe7ee; stroke-width: 1; }
+.plot-label { fill: #536779; font-size: 12px; font-family: system-ui, sans-serif; }
+.plot-bar { fill: #9bb7d8; }
+.plot-bar.selected { fill: #2559a5; }
+.plot-line { fill: none; stroke: #0d7468; stroke-width: 3; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.plot-dot { fill: #0d7468; stroke: white; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.plot-buttons { position: absolute; inset: 0 2.5% 0 9.2%; display: flex; }
+.plot-button { flex: 1; min-width: 0; border: 0; padding: 0; background: transparent; cursor: pointer; }
+.plot-button:focus-visible { outline: 2px solid #2559a5; outline-offset: -2px; }
+.time-axis { display: flex; justify-content: space-between; gap: 10px; margin: 4px 2.5% 0 9.2%; color: #4e6175; font-size: .8rem; }
+.comparison-chart { display: grid; gap: 12px; margin-top: 16px; }
+.comparison-row { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(70px, 2fr) 3.5rem; align-items: center; gap: 10px; font-size: .85rem; }
+.comparison-row strong { text-align: right; font-variant-numeric: tabular-nums; }
+.comparison-track { height: 11px; background: #e1e9ef; border-radius: 9px; }
+.comparison-fill { display: block; height: 100%; border-radius: inherit; }
+.comparison-fill.provider { background: #2559a5; }
+.comparison-fill.england { background: #648398; }
+.comparison-fill.mix { background: #0d7468; }
+.comparison-scale { display: flex; justify-content: space-between; white-space: pre; margin: 4px 3.9rem 0 34%; color: #536779; font-size: .75rem; }
+@media (max-width: 460px) {
+  .plot { height: 165px; }
+  .comparison-row { grid-template-columns: 6.8rem minmax(50px, 1fr) 3rem; gap: 6px; font-size: .78rem; }
+  .comparison-scale { margin-left: 7.2rem; margin-right: 3.3rem; }
+}
+@media (max-width: 700px) {
+  .plot-label { font-size: 17px; }
+}
